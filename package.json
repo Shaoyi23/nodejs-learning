@@ -1,0 +1,16 @@
+{
+  "name": "nodejs-learning",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js 系统学习项目 - 面向有前端经验的开发者",
+  "scripts": {
+    "start": "node 01-node-basics/examples/01-hello-node.js",
+    "dev:express": "cd 08-express-web && npm run dev",
+    "dev:todo": "node 10-mini-project/src/server.js",
+    "test": "npm run test:todo",
+    "test:todo": "cd 10-mini-project && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

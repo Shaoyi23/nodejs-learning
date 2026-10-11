@@ -1,0 +1,5 @@
+{
+  "appName": "nodejs-learning",
+  "version": 2,
+  "features": ["cjs", "esm", "json-import"]
+}
