@@ -65,7 +65,14 @@ const routes = [
       // 白名单字段过滤（模块 08 练习 2 的原生实现）
       const patch = {};
       if (body.title !== undefined) patch.title = String(body.title).slice(0, 200);
-      if (body.done !== undefined) patch.done = Boolean(body.done);
+      // 不要用 Boolean(value) 做输入校验：Boolean('false') === true。
+      if (body.done !== undefined) {
+        if (typeof body.done !== 'boolean') {
+          sendJson(res, 400, { error: 'done 必须是布尔值' });
+          return;
+        }
+        patch.done = body.done;
+      }
       if (body.tags !== undefined) patch.tags = Array.isArray(body.tags) ? body.tags : [];
 
       const updated = await store.update(params[1], patch);

@@ -1,5 +1,5 @@
 // pipe 与 Transform 流：数据处理流水线
-// 场景：读文件 → gzip 压缩 → 写到磁盘，全程内存占用恒定
+// 场景：读文件 → gzip 压缩 → 写到磁盘；流与背压避免把完整输入/输出都缓存在内存中
 
 const fs = require('node:fs');
 const zlib = require('node:zlib');

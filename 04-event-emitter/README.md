@@ -1,6 +1,6 @@
 # 04 · EventEmitter：Node 的事件驱动根基
 
-如果你写过 React 的 `addEventListener` 或 element 的 `onClick`，EventEmitter 的 API 你会觉得眼熟。区别在于：**它是 Node 里几乎所有核心类的基类**——流是它、HTTP Server 是它、process 是它。理解它 = 理解 Node 的"事件驱动"哲学。
+如果你写过 React 的 `addEventListener` 或 element 的 `onClick`，EventEmitter 的 API 你会觉得眼熟。Node 的许多核心 API（例如流、HTTP server、process）使用事件；但不是所有核心类都继承自 EventEmitter。理解它能帮你读懂 Node 的事件驱动 API。
 
 ## 核心思想：观察者模式
 

@@ -18,7 +18,7 @@ Buffer.concat([a, b]);                    // 拼接
 
 ## Stream：分块处理流式数据
 
-一次性 `readFileSync` 读 2GB 文件 = 内存里同时存在 2GB。Stream 的做法：**像水管一样，来一块处理一块**。内存占用恒定，随时可以处理"无限大"的数据。
+一次性 `readFile` 读 2GB 文件通常会把整个结果放进内存。Stream 可以分块处理并通过背压限制缓冲区增长；内存占用通常受高水位等因素约束，但不保证绝对恒定，也不意味着可以无条件处理无限数据。
 
 ```
 Source（来源）→ [chunk, chunk, chunk ...] → Sink（去处）
@@ -52,7 +52,7 @@ Writable 处理速度 < Readable 生产速度时（比如千兆网卡读盘、56
 
 ## 和前端的连接点
 
-- `fetch` 里的 `res.body` 在 Node 里也是一个 ReadableStream（Web 标准）
+- Node 的 `fetch` 响应 `res.body` 使用 Web Streams API；许多 Node API（如 `http.IncomingMessage`）使用 Node.js Stream，二者有关联但接口并不相同，可用 `Readable.fromWeb()` 等转换。
 - 前端上传大文件的 `FormData`，服务端接的就是流
 - 你部署时的 gzip：`zlib.createGzip()` 就是一个 Transform 流
 

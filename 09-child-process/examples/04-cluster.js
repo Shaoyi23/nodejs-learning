@@ -34,8 +34,8 @@ if (cluster.isPrimary) {
       console.log(`worker PID=${process.pid} 监听 3000`);
     });
 
-  // ⭐ 关键认知：虽然多个 worker 都 "listen(3000)"，
-  // 但端口只被主进程绑定，OS 把连接分发（SO_REUSEPORT 机制）
+  // ⭐ 关键认知：cluster 的 worker 通过主进程协调共享服务器句柄，
+  // 由 Node/操作系统将连接分配给 worker；不要把这等同于 SO_REUSEPORT。
 }
 
 // 试压一下（开两个终端）：

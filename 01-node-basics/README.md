@@ -72,8 +72,10 @@ const dbUrl = process.env.DATABASE_URL;
 // CommonJS
 console.log(__dirname); // 当前文件所在目录（不是 cwd！）
 
-// ESM 里没有 __dirname，用这个替代：
-console.log(new URL('.', import.meta.url).pathname);
+// ESM 里没有 __dirname；文件系统路径用 fileURLToPath 处理 Windows 与转义字符：
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+const __dirname = dirname(fileURLToPath(import.meta.url));
 ```
 
 ### 4. 调试：别再只用 console.log

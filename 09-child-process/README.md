@@ -7,7 +7,7 @@
 | 手段 | 开的是什么 | 适用场景 | 通信方式 |
 |---|---|---|---|
 | `child_process.spawn` | 独立子进程 | 调用系统命令（git/ffmpeg）、跑脚本 | stdin/stdout 流 |
-| `child_process.exec` | 独立子进程（shell） | 同上，但输出进内存，有 1MB 上限 | 一次性回调 |
+| `child_process.exec` | 独立子进程（shell） | 小型输出、确实需要 shell 语法；默认 maxBuffer 为 1 MiB | 一次性回调 |
 | `worker_threads` | 线程（同进程） | CPU 密集计算：图片处理/压缩/加密 | `postMessage`（类似 Web Worker！） |
 | `cluster` | 多个进程 | **多核 HTTP 服务器**（每个核一个进程） | IPC |
 
@@ -37,7 +37,7 @@ node 04-cluster.js         # cluster：多核 HTTP 服务器（压测你的 Mac�
 
 1. **`exec` 有命令注入风险**：`exec(\`convert ${userInput}\`)` 遇到 `` ;rm -rf ~ `` 就完了。用户输入进命令必须用 `execFile` 的参数数组，永远不要字符串拼接。
 2. **cluster 是多进程**：每个 worker 有独立内存（模块级变量不共享！），跨 worker 状态要靠 IPC 或 Redis——这解释了很多"本地好好的，部署后状态对不上"的灵异事件。
-3. **worker_threads 和事件循环并行**：主线程继续处理请求，worker 里跑计算。它不是浏览器专属，是 `worker_threads` 模块（`new Worker` 需要 `node:` 前缀的文件路径）。
+3. **worker_threads 与主线程并行**：worker 可让 CPU 计算不占用主线程；线程启动、消息复制和资源仍有成本，短小计算通常不值得单独开 worker。多个 worker 共享同一进程中的部分资源，但 JS 堆默认隔离。
 
 ## 练习
 

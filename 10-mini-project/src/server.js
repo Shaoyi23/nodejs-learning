@@ -15,10 +15,14 @@ function createServer() {
     } catch (err) {
       // 模块 03 的教训：async 边界必须有兜底
       console.error('未捕获错误:', err);
-      if (!res.headersSent) {
-        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      if (res.headersSent) {
+        res.destroy(err);
+        return;
       }
-      res.end(JSON.stringify({ error: 'Internal Server Error', message: err.message }));
+      const status = Number.isInteger(err.statusCode) ? err.statusCode : 500;
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+      // 内部错误详情仅写服务端日志，不回传给客户端。
+      res.end(JSON.stringify({ error: status < 500 ? err.message : 'Internal Server Error' }));
     }
   });
 }

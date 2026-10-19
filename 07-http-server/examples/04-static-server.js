@@ -26,17 +26,22 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  // ⭐ 关键安全步骤：decode + normalize + 防穿越
-  const decoded = decodeURIComponent(url.pathname);
-  const safePath = path.normalize(decoded).replace(/^(\.\.[/\\])+/, '');
-  const filePath = path.join(ROOT, safePath);
-
-  // 双保险：确认最终路径还在 ROOT 里面
-  if (!filePath.startsWith(ROOT)) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch {
+    res.writeHead(400).end('Bad Request');
+    return;
+  }
+  // 解析成绝对路径后用 path.relative 判定边界。startsWith(ROOT) 会误放行
+  // ROOT-sibling 这类同前缀目录；path 也要按当前平台规则处理。
+  const filePath = path.resolve(ROOT, `.${decoded.replaceAll('/', path.sep)}`);
+  const relativePath = path.relative(ROOT, filePath);
+  if (relativePath === '..' || relativePath.startsWith(`..${path.sep}`) || path.isAbsolute(relativePath)) {
     res.writeHead(403).end('Forbidden');
     return;
   }
+  const safePath = relativePath || '.';
 
   // 检查文件（existsSync 的正确用法：这里必须知道"是不是文件"才能决定流式打开）
   let stat;
@@ -62,7 +67,13 @@ const server = http.createServer(async (req, res) => {
 
   // createReadStream(读盘) → pipe(背压自动处理) → res(网络可写流)
   // 假设文件 2GB：内存里永远只有 64KB 的 chunk 在流动
-  fs.createReadStream(filePath).pipe(res);
+  const fileStream = fs.createReadStream(filePath);
+  fileStream.on('error', (err) => {
+    console.error('读取文件失败:', err.message);
+    if (!res.headersSent) res.writeHead(500);
+    res.destroy(err);
+  });
+  fileStream.pipe(res);
 });
 
 server.listen(3003, () => {

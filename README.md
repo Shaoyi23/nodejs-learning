@@ -29,6 +29,7 @@ NN-module-name/
 | 进阶 | [08-express-web](./08-express-web) | Express：中间件模型、REST API、连接你已经会的世界 | 1 天 |
 | 进阶 | [09-child-process](./09-child-process) | 子进程、worker_threads、cluster、进程模型 | 1 天 |
 | 实战 | [10-mini-project](./10-mini-project) | 综合实战：文件持久化的 Todo REST API | 2 天 |
+| 收尾 | [11-production-basics](./11-production-basics) | 输入校验、安全边界、优雅关闭、日志与诊断 | 1 天 |
 
 ## 快速开始
 
@@ -41,11 +42,11 @@ node -v
 # 跑第一个示例
 node 01-node-basics/examples/01-hello-node.js
 
-# 08 模块需要安装依赖
-cd 08-express-web && npm install
+# 08 模块需要安装依赖（在 PowerShell 中）
+Set-Location 08-express-web; npm install
 
 # 回到项目根目录后，验证综合实战项目
-cd ..
+Set-Location ..
 npm test
 ```
 
@@ -63,8 +64,8 @@ npm test         # 运行 10 模块集成测试
 
 1. **没有 DOM/window**。全局对象是 `global`（CJS）或 `globalThis`（通用），有 `process`、`Buffer`。
 2. **模块不是 ES Module 原生优先**（虽然新项目越来越是了）。`.cjs` / `.mjs` / `"type": "module"` 三种方式决定走哪套系统，见模块 02。
-3. **你的代码是常驻进程**，不是"打开页面 → 执行 → 关掉"。内存泄漏、未关闭的连接真的会积累。
-4. **单线程 ≠ 只有一个线程**。JS 执行是单线程，但 I/O 和 libuv 线程池是多线程的，见模块 03 和 09。
+3. **你的代码通常是常驻进程**，不是"打开页面 → 执行 → 关掉"。内存泄漏、未关闭的连接真的会积累。
+4. **JS 执行与 I/O 是两回事**。JS 回调通常在一个线程执行；异步 I/O 由操作系统或 libuv 处理，部分任务使用线程池，见模块 03 和 09。
 5. **`__dirname`/`import.meta.url`** 取代了浏览器的相对路径 URL；`fs` 取代了 localStorage/后端 API。
 6. **调试器比 console.log 好用**：VS Code 里 F5 或点 "Run and Debug"，可以直接打断点，见模块 01。
 
@@ -86,3 +87,4 @@ npm test         # 运行 10 模块集成测试
 - [ ] 08-express-web
 - [ ] 09-child-process
 - [ ] 10-mini-project
+- [ ] 11-production-basics

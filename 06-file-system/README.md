@@ -20,7 +20,7 @@ const stat = await fs.stat('./data.txt');  // 大小、mtime、isDirectory()...
 await fs.rm('./old-dir', { recursive: true, force: true });
 ```
 
-**路径铁律**：永远用 `path.join(__dirname, 'xxx')` 拼相对脚本的位置，不要用相对 cwd 的 `'./xxx'`（取决于用户在哪个目录启动，CLI 工具血泪教训）。**永远用 `path.join`/`path.resolve`，不要手写 `/`**（Windows 兼容）。
+**路径原则**：先想清相对谁。相对 `process.cwd()` 的路径适合用户传入的命令行路径；相对模块文件的资源路径可从 `import.meta.url`（ESM）或 `__dirname`（CJS）构造。`path.join`/`path.resolve` 负责平台分隔符，但不会自动验证路径安全，也不改变相对路径的基准。
 
 ## 本模块示例
 

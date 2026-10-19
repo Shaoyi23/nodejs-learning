@@ -28,7 +28,7 @@ exports.foo = 1;                     export { foo };
 | | CommonJS | ESM |
 |---|---|---|
 | 加载时机 | 运行时，同步加载（会阻塞） | 编译期静态分析（支持 tree-shaking） |
-| 导出的是什么 | 值的**拷贝**（导出后模块内部再改，外面不变） | 值的**绑定**（实时反映） |
+| 导出的是什么 | `module.exports` 对象的引用；对象属性可变，原始值解构是当时的值 | 导出绑定由模块管理，导入侧只读 |
 | 顶层 await | 不支持 | 支持 |
 | `require` 模块不存在 | 运行到才抛错 | import 阶段就抛错 |
 | `__dirname` | 自带 | 没有，需从 `import.meta.url` 推导 |
@@ -47,12 +47,14 @@ node esm-demo/main.mjs
 
 ## Node 查找模块的规则（面试题）
 
-`require('xxx')` 的查找顺序：
+简化的 `require('xxx')` 查找过程（具体规则还有条件导出、`exports` 等细节）：
 
 1. **内置模块**：`fs`、`path`、`http`…（新代码推荐 `node:` 前缀，如 `require('node:fs')`）
-2. **文件/目录**：`./xxx` → 依次补 `.js` `.json` `.node`；是目录则读其 `package.json` 的 `main` 字段，否则找 `index.js`
+2. **相对/绝对路径**：`./xxx`、`../xxx` 或绝对路径。扩展名省略时会按 Node 的文件解析规则尝试；目录解析还涉及 `package.json` 与 `index` 回退（新代码建议写清文件扩展名）
 3. **node_modules**：从当前目录逐级向上找 `node_modules/xxx`，一直到根目录——这就是为什么"最近的优先"，以及为什么嵌套依赖能装两份不同版本
-4. 都找不到 → `MODULE_NOT_FOUND` 错误
+4. 都找不到 → `MODULE_NOT_FOUND` 错误。ESM 使用不同的解析规则，不能把 CJS 的查找顺序直接套过去。
+
+> 重要纠正：CJS 的 `module.exports = { count, increment }` 创建了一个对象，其中 `count` 属性拿到当时的数字。之后模块内部变量变化不会自动改这个属性；若导出对象本身的属性被修改，调用方通过共享对象引用能观察到变化。看 `counter.js` 时先预测输出，再运行验证。
 
 推荐阅读：执行 `npm ls <包名>` 观察依赖树，理解幽灵依赖（phantom dependencies）问题——你没声明却 import 了的包，装在依赖的 node_modules 里，一旦人家升级就崩。**pnpm 默认防幽灵依赖，你平时用 pnpm 的话已经受益其中。**
 

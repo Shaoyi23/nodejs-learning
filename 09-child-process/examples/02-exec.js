@@ -19,7 +19,7 @@ execFile('echo', [userInput], (err, stdout) => {
 });
 
 // 正确姿势 2：实在要 shell，用 sh -c 参数化 + 严格白名单校验
-// === 3. exec 的 1MB 输出上限（spawn 没有这个限制）===
+// === 3. exec 默认 maxBuffer 为 1 MiB（可配置；spawn 以流方式读取，不会聚合成一个 stdout 字符串）===
 exec('seq 1 3000000', { maxBuffer: 1024 * 1024 }, (err, stdout, stderr) => {
   if (err) {
     console.log('3. 超过 maxBuffer:', err.message.split('\n')[0], '← exec 会崩，spawn 不会');

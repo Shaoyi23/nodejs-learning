@@ -6,7 +6,7 @@
 
 Node 是单线程执行 JS 的，但服务器要做的事大部分是等 I/O（等数据库、等磁盘、等网络）。事件循环的思路：**遇到 I/O 就注册回调、立刻继续执行后面的代码，I/O 完成后由事件循环把回调捞回来执行**。这样单线程也能同时"处理"成千上万个连接。
 
-## 六个阶段（精简版）
+## 事件循环阶段（概念图）
 
 ```
    ┌───────────────────────────┐
@@ -26,20 +26,19 @@ Node 是单线程执行 JS 的，但服务器要做的事大部分是等 I/O（�
 │  │        close callbacks     │  关闭事件的回调（socket.on('close')）
 │  └─────────────┬─────────────┘
 └────────────────┘
-        ↑ 每进入一个阶段之前，先把【微任务队列】清空：
-          1. process.nextTick 队列（Node 独有，优先级最高）
-          2. Promise.then 的回调
+        ↑ Node 会在 JS 回调边界处理 nextTick 与 Promise 微任务；
+          不要将其理解成“每个阶段入口必按一张固定队列表清空”。
 ```
 
-## 必须刻进脑子的优先级
+## 先掌握这些可依赖的规则
 
 ```
 同步代码
-  → process.nextTick（Node 独有）
-  → Promise.then / await 后面的代码（微任务）
-  → setTimeout / setImmediate（宏任务，timers/check 阶段）
-  → I/O 回调（poll 阶段）
+  → 当前回调结束后处理 nextTick 与 Promise 微任务（常见顶层场景中 nextTick 先）
+  → 后续事件循环阶段中的计时器、I/O、setImmediate 等回调
 ```
+
+这不是所有回调之间的全局排序表。`setTimeout(fn, 0)` 与 `setImmediate(fn)` 在脚本顶层的先后不应依赖；在 I/O 回调里安排时，通常先执行 `setImmediate`。Node 20 / libuv 1.45 调整了 timers 的运行时机，因此请运行示例观察当前版本，不要背过度简化的顺序口诀。
 
 ## 本模块示例
 
@@ -58,8 +57,8 @@ node 06-async-patterns.js     # 并发控制：Promise.all / allSettled / 手写
 ## 和浏览器的差异（纠正你的已有认知）
 
 1. 浏览器事件循环是按 HTML 标准实现的（一个宏任务队列），Node 的是 libuv 实现的（多个阶段），`setImmediate` 是 Node 独有。
-2. Node 的微任务清空时机**比浏览器更激进**：每个阶段切换之间都会清空（Node 11 之后和浏览器对齐了，每个宏任务之间清空微任务）。
-3. `process.nextTick` 浏览器没有，它的优先级**高于 Promise 微任务**，滥用会"饿死"I/O。
+2. Node 同时有 `process.nextTick` 队列与 V8 Promise 微任务；它们的处理时机与浏览器任务模型并不完全相同。
+3. `process.nextTick` 浏览器没有；在常见顶层场景中它先于 Promise 微任务运行。递归滥用可能让 I/O 长期得不到机会。
 
 ## 练习
 

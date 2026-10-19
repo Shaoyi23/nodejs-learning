@@ -32,7 +32,7 @@ async function analyze() {
   console.log(`总行数: ${lineCount}`);
   console.log(`包含 "stream"(不区分大小写) 的次数: ${streamWordCount}`);
   console.log(`代码块标记行数: ${codeLines}`);
-  console.log('\n→ 无论文件 1MB 还是 10GB，这段代码内存占用都是恒定的（一行一行的量）');
+  console.log('\n→ 逐行处理避免一次性读入全文件；内存仍受最大行长度、流缓冲区与处理逻辑影响。');
 
   // 对比：readFileSync 会把整个文件读进内存
   const size = fs.statSync(target).size;

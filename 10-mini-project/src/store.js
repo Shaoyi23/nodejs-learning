@@ -26,13 +26,16 @@ async function load() {
 
 function persist() {
   // 串行化写：后来的写排到队列尾部，避免并发写互相覆盖
-  writeQueue = writeQueue.then(async () => {
+  const write = async () => {
     const tmp = `${DATA_FILE}.${crypto.randomUUID()}.tmp`;
     await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
     await fs.writeFile(tmp, JSON.stringify(cache, null, 2));
     await fs.rename(tmp, DATA_FILE); // 原子替换：不会出现写一半的损坏文件
-  });
-  return writeQueue;
+  };
+  const task = writeQueue.then(write);
+  // 某次写失败不能让队列永久保持 rejected，后续写仍有机会成功；当前调用仍会收到错误。
+  writeQueue = task.catch(() => {});
+  return task;
 }
 
 async function all() {
