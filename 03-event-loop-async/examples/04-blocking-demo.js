@@ -8,7 +8,7 @@ const server = http.createServer((req, res) => {
     // 这期间所有请求（包括 /fast）都得不到响应 —— 服务器假死
     const start = Date.now();
     let sum = 0;
-    for (let i = 0; i < 5e6; i++) {
+    for (let i = 0; i < 5e9; i++) {
       sum += Math.sqrt(i);
     }
     res.end(`算了 ${Date.now() - start}ms，sum=${sum.toFixed(0)}\n`);

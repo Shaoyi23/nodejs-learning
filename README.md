@@ -2,6 +2,8 @@
 
 > 面向有 React/前端经验、但未系统学习过 Node.js 的开发者。
 > 你已经懂 JS 语法、异步 Promise/async-await、npm 的基本用法，所以本项目**跳过 JS 语法**，直接聚焦 Node 特有的部分。
+>
+> 另有一条独立的 [JS/TS 面试专项](./interview/README.md)：从事件循环开始，专门准备面试里的原理题。Node 主线负责“怎么用”，面试专项负责“为什么”和“怎么答”。
 
 ## 这个项目怎么用
 
@@ -13,7 +15,7 @@ NN-module-name/
 └── examples/      # 可运行的示例代码，注释即讲解，边跑边看输出
 ```
 
-**学习方式**：先读 README → 逐个跑 example（`node examples/xxx.js`）→ 做每个 README 末尾的练习。练习不写答案，卡住了让 AI 给提示而不是直接要代码。
+**学习方式**：先读 README → 逐个跑 example（`node examples/xxx.js`）→ 做每个 README 末尾的练习。Node 主线的练习不写答案，卡住了让 AI 给提示而不是直接要代码；[面试专项](./interview/README.md) 的课程会单独放答案与逐步推导，也请先预测再看。
 
 ## 学习路线（建议 2~3 周，每天 1~2 小时）
 
@@ -30,6 +32,18 @@ NN-module-name/
 | 进阶 | [09-child-process](./09-child-process) | 子进程、worker_threads、cluster、进程模型 | 1 天 |
 | 实战 | [10-mini-project](./10-mini-project) | 综合实战：文件持久化的 Todo REST API | 2 天 |
 | 收尾 | [11-production-basics](./11-production-basics) | 输入校验、安全边界、优雅关闭、日志与诊断 | 1 天 |
+
+## JS/TS 面试专项（独立支线）
+
+> 和 Node 主线互补的面试考点线，按主题学习，不占主线路由顺序。详情见 [面试专项总览](./interview/README.md)。
+
+- [01 · 事件循环 Event Loop](./interview/01-event-loop/README.md)：从调用栈、微任务讲到 Node 阶段、nextTick / setImmediate，含浏览器对比、TS 类型视角、排序练习和面试答题模板。
+
+先跑第一个示例试试：
+
+```bash
+node interview/01-event-loop/examples/01-basic-order.js
+```
 
 ## 快速开始
 
@@ -88,3 +102,7 @@ npm test         # 运行 10 模块集成测试
 - [ ] 09-child-process
 - [ ] 10-mini-project
 - [ ] 11-production-basics
+
+**JS/TS 面试专项**
+
+- [ ] 01-event-loop（事件循环）
